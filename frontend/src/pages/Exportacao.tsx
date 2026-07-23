@@ -36,6 +36,7 @@ import {
   type PerfilSocioeconomicoData,
 } from "../components/charts/DashboardChartsCatalog";
 import { socioeconomicQuestions, type SocioeconomicQuestionKey } from "../utils/socioeconomicMappings";
+import { ResponsiveAxisTick } from "../components/charts/ResponsiveAxisTick";
 import {
   Bar,
   BarChart,
@@ -679,12 +680,18 @@ export default function Exportacao() {
               </p>
             </div>
             {analytics.cursosLocalidade.length > 0 ? (
-              <div className="h-72 w-full bg-white rounded-xl p-2">
-                <ResponsiveContainer>
-                  <BarChart data={analytics.cursosLocalidade}>
+              <div className="h-72 w-full min-w-0 bg-white rounded-xl p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={analytics.cursosLocalidade} margin={{ top: 12, right: 12, bottom: 8, left: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#dbe4f0" />
-                    <XAxis dataKey="curso" interval={0} angle={-8} height={64} tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
+                    <XAxis
+                      dataKey="curso"
+                      interval={0}
+                      tick={<ResponsiveAxisTick orientation="category-x" maxLength={10} maxLines={2} fontSize={10} />}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis width={35} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                     <Tooltip />
                     <Bar dataKey="mediaGeral" name="Média geral" radius={[8, 8, 0, 0]}>
                       {analytics.cursosLocalidade.map((curso) => (
@@ -709,14 +716,20 @@ export default function Exportacao() {
               </p>
             </div>
             {analytics.sexoPorCurso.length > 0 ? (
-              <div className="h-72 w-full bg-white rounded-xl p-2">
-                <ResponsiveContainer>
-                  <BarChart data={analytics.sexoPorCurso}>
+              <div className="h-72 w-full min-w-0 bg-white rounded-xl p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={analytics.sexoPorCurso} margin={{ top: 12, right: 12, bottom: 8, left: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#dbe4f0" />
-                    <XAxis dataKey="curso" interval={0} angle={-8} height={64} tick={{ fontSize: 11 }} />
-                    <YAxis unit="%" tick={{ fontSize: 11 }} />
+                    <XAxis
+                      dataKey="curso"
+                      interval={0}
+                      tick={<ResponsiveAxisTick orientation="category-x" maxLength={10} maxLines={2} fontSize={10} />}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis unit="%" width={35} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                     <Tooltip />
-                    <Legend />
+                    <Legend wrapperStyle={{ fontSize: "10px", paddingTop: "4px" }} />
                     <Bar
                       dataKey="masculinoPct"
                       name="Masculino"
@@ -746,14 +759,14 @@ export default function Exportacao() {
             </p>
           </div>
           {analytics.anoResumo.length > 0 ? (
-            <div className="h-72 w-full bg-white rounded-xl p-2">
-              <ResponsiveContainer>
-                <LineChart data={analytics.anoResumo}>
+            <div className="h-72 w-full min-w-0 bg-white rounded-xl p-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={analytics.anoResumo} margin={{ top: 12, right: 12, bottom: 8, left: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#dbe4f0" />
-                  <XAxis dataKey="ano" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="ano" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <YAxis width={35} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                   <Tooltip />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: "10px", paddingTop: "4px" }} />
                   <Line
                     type="monotone"
                     dataKey="mediaGeral"

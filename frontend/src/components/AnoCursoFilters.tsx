@@ -38,7 +38,7 @@ export function AnoCursoFilters() {
   };
 
   return (
-    <div className="min-w-[18rem] rounded-[1.5rem] border border-slate-200/80 bg-white/90 px-4 py-4 text-slate-700 shadow-[0_18px_32px_-28px_rgba(15,23,42,0.45)] backdrop-blur">
+    <div className="w-full max-w-full sm:w-72 sm:min-w-[18rem] rounded-[1.5rem] border border-slate-200/80 bg-white/90 px-4 py-4 text-slate-700 shadow-[0_18px_32px_-28px_rgba(15,23,42,0.45)] backdrop-blur">
       <p className="mb-3 text-sm leading-6 text-slate-600">
         Ajuste anos e cursos para reorganizar o recorte analitico do painel.
       </p>

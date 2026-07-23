@@ -24,9 +24,9 @@ export function Navbar({ onMenuClick }: Props) {
           >
             Menu
           </button>
-          <div>
-            <h1 className="text-base font-semibold text-enadeDarkBlue">ENADE Analytics</h1>
-            <p className="max-w-4xl text-xs text-slate-500">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base font-semibold text-enadeDarkBlue truncate">ENADE Analytics</h1>
+            <p className="max-w-4xl text-xs text-slate-500 line-clamp-1 sm:line-clamp-2">
               ENADE {anoLabel}
               {cursoLabel ? ` | ${cursoLabel}` : ""}
             </p>

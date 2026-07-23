@@ -26,7 +26,7 @@ export function PageHeader({ eyebrow, title, description, actions }: Props) {
             {description}
           </p>
         </div>
-        {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+        {actions && <div className="w-full sm:w-auto flex flex-wrap gap-3">{actions}</div>}
       </div>
     </section>
   );

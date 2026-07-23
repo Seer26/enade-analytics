@@ -13,9 +13,9 @@ import {
 } from "recharts";
 import { SEXO_CORES, getCursoColor } from "../../utils/chartAggregations";
 import { socioeconomicQuestions, type SocioeconomicQuestionKey } from "../../utils/socioeconomicMappings";
+import { ResponsiveAxisTick } from "./ResponsiveAxisTick";
 
 const GRID_STROKE = "#dbe4f0";
-const AXIS_TICK = { fontSize: 11, fill: "#334155" };
 const TOOLTIP_CONTENT_STYLE = {
   borderRadius: "12px",
   border: "1px solid #cbd5e1",
@@ -80,6 +80,39 @@ export function getDashboardChartsCatalog(
   const totalGeralNote = `${analytics.resumo.totalAlunos} registros`;
   const notaValidaNote = `${analytics.resumo.totalComNotaValida} notas válidas`;
 
+  // Dynamic axis width and tick settings depending on export vs screen mode
+  const yWidthCat = isExportMode ? 180 : 100;
+  const yWidthShort = isExportMode ? 45 : 35;
+  const maxTickLen = isExportMode ? 32 : 14;
+  const tickFontSz = isExportMode ? 11 : 9.5;
+  const chartMargin = isExportMode
+    ? { top: 16, right: 16, bottom: 8, left: 16 }
+    : { top: 12, right: 12, bottom: 8, left: 4 };
+  const horizMargin = isExportMode
+    ? { left: 24, right: 48, top: 8, bottom: 8 }
+    : { left: 4, right: 32, top: 6, bottom: 6 };
+
+  const axisTickStyle = { fontSize: tickFontSz, fill: "#334155" };
+
+  const renderCategoryYTick = (props: { x?: number; y?: number; payload?: { value?: string | number } }) => (
+    <ResponsiveAxisTick
+      {...props}
+      maxLength={maxTickLen}
+      maxLines={2}
+      fontSize={tickFontSz}
+    />
+  );
+
+  const renderCategoryXTick = (props: { x?: number; y?: number; payload?: { value?: string | number } }) => (
+    <ResponsiveAxisTick
+      {...props}
+      orientation="category-x"
+      maxLength={isExportMode ? 25 : 10}
+      maxLines={2}
+      fontSize={tickFontSz}
+    />
+  );
+
   const SocioeconomicOptionLegend = () => (
     <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-700">
       <p className="mb-1 font-semibold uppercase tracking-wider text-slate-500 text-[10px]">
@@ -91,7 +124,7 @@ export function getDashboardChartsCatalog(
           return (
             <div key={cod} className="flex items-start gap-1.5">
               <span className="font-bold text-slate-900 shrink-0">{cod}:</span>
-              <span>{text}</span>
+              <span className="break-words">{text}</span>
             </div>
           );
         })}
@@ -111,11 +144,11 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.anoResumo} margin={{ top: 16, right: 16, bottom: 8, left: 16 }}>
+          <BarChart data={analytics.anoResumo} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="ano" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="ano" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="totalAlunos" name="Estudantes" fill="#1b4f72" radius={[8, 8, 0, 0]} isAnimationActive={isAnim}>
               <LabelList dataKey="totalAlunos" position="top" formatter={formatCount} fill="#334155" fontSize={11} />
             </Bar>
@@ -133,13 +166,13 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.cursoBaseResumo} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.cursoBaseResumo} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="curso" width={170} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="curso" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="totalAlunos" name="Estudantes" fill="#1b4f72" radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="totalAlunos" position="right" formatter={formatCount} fill="#334155" fontSize={11} />
+              {isExportMode && <LabelList dataKey="totalAlunos" position="right" formatter={formatCount} fill="#334155" fontSize={11} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -155,13 +188,13 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.cursosLocalidade} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.cursosLocalidade} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="curso" width={170} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="curso" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="totalAlunos" name="Estudantes" fill="#1b4f72" radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="totalAlunos" position="right" formatter={formatCount} fill="#334155" fontSize={11} />
+              {isExportMode && <LabelList dataKey="totalAlunos" position="right" formatter={formatCount} fill="#334155" fontSize={11} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -177,11 +210,11 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.sexoResumo} margin={{ top: 16, right: 16, bottom: 8, left: 16 }}>
+          <BarChart data={analytics.sexoResumo} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="sexo" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="sexo" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="total" name="Estudantes" radius={[8, 8, 0, 0]} isAnimationActive={isAnim}>
               {analytics.sexoResumo.map((item) => (
                 <Cell key={item.sexo} fill={item.fill} />
@@ -204,15 +237,15 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={comparativoIndicadoresData} margin={{ top: 20, right: 16, bottom: 12, left: 16 }}>
+          <BarChart data={comparativoIndicadoresData} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="indicador" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="indicador" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis domain={[0, 100]} width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Legend iconSize={8} wrapperStyle={{ fontSize: "11px", paddingTop: "6px" }} />
             {analytics.cursosLocalidade.map((curso) => (
               <Bar key={curso.curso} dataKey={curso.curso} name={curso.curso} fill={curso.fill} radius={[8, 8, 0, 0]} isAnimationActive={isAnim}>
-                <LabelList dataKey={curso.curso} position="top" formatter={formatScore} fill="#334155" fontSize={10} />
+                {isExportMode && <LabelList dataKey={curso.curso} position="top" formatter={formatScore} fill="#334155" fontSize={10} />}
               </Bar>
             ))}
           </BarChart>
@@ -229,16 +262,16 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.cursosLocalidade} margin={{ top: 20, right: 16, bottom: 12, left: 16 }}>
+          <BarChart data={analytics.cursosLocalidade} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="curso" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis unit="%" domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="curso" interval={0} tick={renderCategoryXTick} axisLine={false} tickLine={false} />
+            <YAxis unit="%" domain={[0, 100]} width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="percentual" name="Percentual" radius={[8, 8, 0, 0]} isAnimationActive={isAnim}>
               {analytics.cursosLocalidade.map((curso) => (
                 <Cell key={curso.curso} fill={curso.fill} />
               ))}
-              <LabelList dataKey="percentual" position="top" formatter={formatPct} fill="#334155" fontSize={10} />
+              {isExportMode && <LabelList dataKey="percentual" position="top" formatter={formatPct} fill="#334155" fontSize={10} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -254,16 +287,16 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.rankingMedia} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.rankingMedia} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="curso" width={170} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" domain={[0, 100]} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="curso" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="mediaGeral" name="Média geral" radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
               {analytics.rankingMedia.map((curso) => (
                 <Cell key={curso.curso} fill={curso.fill ?? getCursoColor(curso.cursoBase)} />
               ))}
-              <LabelList dataKey="mediaGeral" position="right" formatter={formatScore} fill="#334155" fontSize={11} />
+              {isExportMode && <LabelList dataKey="mediaGeral" position="right" formatter={formatScore} fill="#334155" fontSize={11} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -281,15 +314,15 @@ export function getDashboardChartsCatalog(
       orientation: "landscape",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.mediaCursoAno} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.mediaCursoAno} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="curso" width={180} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" domain={[0, 100]} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="curso" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Legend iconSize={8} wrapperStyle={{ fontSize: "11px", paddingTop: "6px" }} />
             {YEARS.map((ano, index) => (
               <Bar key={ano} dataKey={ano} name={`ENADE ${ano}`} fill={index === 0 ? "#93c5fd" : "#1d4ed8"} radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-                <LabelList dataKey={ano} position="right" formatter={formatScore} fill="#334155" fontSize={10} />
+                {isExportMode && <LabelList dataKey={ano} position="right" formatter={formatScore} fill="#334155" fontSize={10} />}
               </Bar>
             ))}
           </BarChart>
@@ -306,11 +339,11 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.metricasDesempenho} margin={{ top: 20, right: 16, bottom: 8, left: 16 }}>
+          <BarChart data={analytics.metricasDesempenho} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="indicador" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="indicador" interval={0} tick={renderCategoryXTick} axisLine={false} tickLine={false} />
+            <YAxis domain={[0, 100]} width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="media" name="Média" fill="#2563eb" radius={[8, 8, 0, 0]} isAnimationActive={isAnim}>
               <LabelList dataKey="media" position="top" formatter={formatScore} fill="#334155" fontSize={11} />
             </Bar>
@@ -330,17 +363,17 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.sexoPorCurso} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.sexoPorCurso} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="curso" width={170} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="curso" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Legend iconSize={8} wrapperStyle={{ fontSize: "11px", paddingTop: "6px" }} />
             <Bar dataKey="masculinoQtd" name="Masculino" fill={SEXO_CORES.masculino} radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="masculinoQtd" position="right" formatter={formatCount} fill="#334155" fontSize={10} />
+              {isExportMode && <LabelList dataKey="masculinoQtd" position="right" formatter={formatCount} fill="#334155" fontSize={10} />}
             </Bar>
             <Bar dataKey="femininoQtd" name="Feminino" fill={SEXO_CORES.feminino} radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="femininoQtd" position="right" formatter={formatCount} fill="#334155" fontSize={10} />
+              {isExportMode && <LabelList dataKey="femininoQtd" position="right" formatter={formatCount} fill="#334155" fontSize={10} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -356,11 +389,11 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.sexoPorCurso} margin={{ top: 20, right: 16, bottom: 12, left: 16 }}>
+          <BarChart data={analytics.sexoPorCurso} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="curso" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis unit="%" domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="curso" interval={0} tick={renderCategoryXTick} axisLine={false} tickLine={false} />
+            <YAxis unit="%" domain={[0, 100]} width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Legend iconSize={8} wrapperStyle={{ fontSize: "11px", paddingTop: "6px" }} />
             <Bar dataKey="masculinoPct" name="Masculino" fill={SEXO_CORES.masculino} stackId="sexo" isAnimationActive={isAnim} />
             <Bar dataKey="femininoPct" name="Feminino" fill={SEXO_CORES.feminino} stackId="sexo" isAnimationActive={isAnim} />
@@ -378,11 +411,11 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.faixaEtaria} margin={{ top: 20, right: 16, bottom: 12, left: 16 }}>
+          <BarChart data={analytics.faixaEtaria} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="faixa" interval={0} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="faixa" interval={0} tick={renderCategoryXTick} axisLine={false} tickLine={false} />
+            <YAxis width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="total" name="Estudantes" fill="#0f766e" radius={[8, 8, 0, 0]} isAnimationActive={isAnim}>
               <LabelList dataKey="total" position="top" formatter={formatCount} fill="#334155" fontSize={11} />
             </Bar>
@@ -400,11 +433,11 @@ export function getDashboardChartsCatalog(
       orientation: "landscape",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.faixaEtariaCurso} layout="vertical" margin={{ left: 24, right: 16, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.faixaEtariaCurso} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="curso" width={180} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="curso" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Legend iconSize={8} wrapperStyle={{ fontSize: "11px", paddingTop: "6px" }} />
             {AGE_RANGES.map((faixa, index) => (
               <Bar key={faixa} dataKey={faixa} name={faixa} stackId="idade" fill={["#bae6fd", "#7dd3fc", "#38bdf8", "#0284c7", "#0f172a"][index]} isAnimationActive={isAnim} />
@@ -425,11 +458,11 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.ingressoAno} margin={{ top: 20, right: 16, bottom: 8, left: 16 }}>
+          <BarChart data={analytics.ingressoAno} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="anoIngresso" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="anoIngresso" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="total" name="Estudantes" fill="#1b4f72" radius={[8, 8, 0, 0]} isAnimationActive={isAnim}>
               <LabelList dataKey="total" position="top" formatter={formatCount} fill="#334155" fontSize={11} />
             </Bar>
@@ -447,13 +480,13 @@ export function getDashboardChartsCatalog(
       orientation: "landscape",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.ingressoCurso} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.ingressoCurso} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="label" width={180} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="label" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="total" name="Estudantes" fill="#1b4f72" radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="total" position="right" formatter={formatCount} fill="#334155" fontSize={11} />
+              {isExportMode && <LabelList dataKey="total" position="right" formatter={formatCount} fill="#334155" fontSize={11} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -469,13 +502,13 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.tempoNoCurso} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.tempoNoCurso} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="grupo" width={170} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="grupo" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="tempoMedio" name="Tempo médio (anos)" fill="#1b4f72" radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="tempoMedio" position="right" formatter={(v: unknown) => (typeof v === "number" ? `${v.toFixed(1)} anos` : "")} fill="#334155" fontSize={11} />
+              {isExportMode && <LabelList dataKey="tempoMedio" position="right" formatter={(v: unknown) => (typeof v === "number" ? `${v.toFixed(1)} anos` : "")} fill="#334155" fontSize={11} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -491,11 +524,11 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.tempoAteGraduacao} margin={{ top: 20, right: 16, bottom: 8, left: 16 }}>
+          <BarChart data={analytics.tempoAteGraduacao} margin={chartMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-            <XAxis dataKey="faixa" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis dataKey="faixa" interval={0} tick={renderCategoryXTick} axisLine={false} tickLine={false} />
+            <YAxis width={yWidthShort} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="total" name="Estudantes" fill="#0f766e" radius={[8, 8, 0, 0]} isAnimationActive={isAnim}>
               <LabelList dataKey="total" position="top" formatter={formatCount} fill="#334155" fontSize={11} />
             </Bar>
@@ -515,13 +548,13 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.municipios} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.municipios} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="localidade" width={170} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="localidade" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="total" name="Estudantes" fill="#1b4f72" radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="total" position="right" formatter={formatCount} fill="#334155" fontSize={11} />
+              {isExportMode && <LabelList dataKey="total" position="right" formatter={formatCount} fill="#334155" fontSize={11} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -537,13 +570,13 @@ export function getDashboardChartsCatalog(
       orientation: "portrait",
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={analytics.municipios.filter((item) => item.mediaGeral > 0)} layout="vertical" margin={{ left: 24, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={analytics.municipios.filter((item) => item.mediaGeral > 0)} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="localidade" width={170} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" domain={[0, 100]} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="localidade" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="mediaGeral" name="Média geral" fill="#1b4f72" radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="mediaGeral" position="right" formatter={formatScore} fill="#334155" fontSize={11} />
+              {isExportMode && <LabelList dataKey="mediaGeral" position="right" formatter={formatScore} fill="#334155" fontSize={11} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -562,13 +595,13 @@ export function getDashboardChartsCatalog(
       renderExtraLegend: SocioeconomicOptionLegend,
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={perfilSocioeconomico.distribuicao} layout="vertical" margin={{ left: 28, right: 48, top: 8, bottom: 8 }}>
+          <BarChart data={perfilSocioeconomico.distribuicao} layout="vertical" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" domain={[0, 100]} unit="%" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="codigo" width={40} tick={{ fontSize: 12, fontWeight: "bold", fill: "#1e293b" }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" domain={[0, 100]} unit="%" tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="codigo" width={yWidthShort} tick={{ fontSize: tickFontSz, fontWeight: "bold", fill: "#1e293b" }} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Bar dataKey="percentual" name="Percentual" fill="#2563eb" radius={[0, 8, 8, 0]} isAnimationActive={isAnim}>
-              <LabelList dataKey="percentual" position="right" formatter={formatPct} fill="#334155" fontSize={11} />
+              {isExportMode && <LabelList dataKey="percentual" position="right" formatter={formatPct} fill="#334155" fontSize={11} />}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -585,11 +618,11 @@ export function getDashboardChartsCatalog(
       renderExtraLegend: SocioeconomicOptionLegend,
       render: () => (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={perfilSocioeconomico.porCursoPivot} layout="vertical" stackOffset="expand" margin={{ left: 28, right: 24, top: 8, bottom: 8 }}>
+          <BarChart data={perfilSocioeconomico.porCursoPivot} layout="vertical" stackOffset="expand" margin={horizMargin}>
             <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
-            <XAxis type="number" domain={[0, 1]} tickFormatter={(val) => `${Math.round(val * 100)}%`} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="curso" width={180} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
+            <XAxis type="number" domain={[0, 1]} tickFormatter={(val) => `${Math.round(val * 100)}%`} tick={axisTickStyle} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="curso" width={yWidthCat} tick={renderCategoryYTick} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} wrapperStyle={{ zIndex: 50 }} />
             <Legend iconSize={8} wrapperStyle={{ fontSize: "11px", paddingTop: "6px" }} />
             {perfilSocioeconomico.codigos.map((codigo, idx) => (
               <Bar key={codigo} dataKey={codigo} name={`Alt. ${codigo}`} stackId="respostas" fill={["#1b4f72", "#0f766e", "#f59e0b", "#ef4444", "#6366f1", "#64748b"][idx % 6]} isAnimationActive={isAnim} />
