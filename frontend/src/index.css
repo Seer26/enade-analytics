@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --page-bg: #eef4fb;
+  --page-bg-deep: #dbeafe;
+  --page-surface: #f3f7fc;
+  --brand-soft: #dbeafe;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-soft: #d6e0ec;
+  --chart-grid: #d9e3ef;
+  --chart-axis: #475569;
+  --chart-tooltip-bg: rgba(255, 255, 255, 0.98);
+  --chart-tooltip-border: rgba(37, 99, 235, 0.25);
+  --chart-tooltip-text: #0f172a;
+}
+
+html.dark {
+  color-scheme: dark;
+  --page-bg: #05070f;
+  --page-bg-deep: #020617;
+  --page-surface: #05070f;
+  --brand-soft: rgba(37, 99, 235, 0.18);
+  --text-primary: #e5eef9;
+  --text-secondary: #a8b6cc;
+  --text-muted: #7ea6d9;
+  --border-soft: rgba(59, 130, 246, 0.28);
+  --chart-grid: #1e3a5f;
+  --chart-axis: #a8b6cc;
+  --chart-tooltip-bg: rgba(8, 13, 26, 0.98);
+  --chart-tooltip-border: rgba(59, 130, 246, 0.35);
+  --chart-tooltip-text: #e5eef9;
+}
+
+body {
+  @apply bg-enadeGray text-enadeBlack;
+  min-width: 320px;
+  background-color: var(--page-bg);
+  background-image:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.16), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.11), transparent 30%),
+    linear-gradient(180deg, #f8fbff 0%, var(--page-bg) 52%, #e8f0f9 100%);
+  color: var(--text-primary);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+html.dark body {
+  background-image:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.32), transparent 32%),
+    radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.2), transparent 28%),
+    linear-gradient(180deg, #05070f 0%, #08111f 48%, #020617 100%);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 130, 246, 0.8) transparent;
+}
+
+.bg-enadeGray {
+  background-color: var(--page-surface) !important;
+}
+
+.bg-enadeLightBlue {
+  background-color: var(--brand-soft) !important;
+}
+
+.text-enadeBlack {
+  color: var(--text-primary) !important;
+}
+
+.border-enadeLightBlue {
+  border-color: var(--border-soft) !important;
+}
+
+.recharts-default-legend {
+  color: var(--text-secondary);
+}
+
+.recharts-label-list text,
+.recharts-text {
+  font-variant-numeric: tabular-nums;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95,
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-100 {
+  background-color: rgba(8, 13, 26, 0.94) !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-300,
+html.dark .border-enadeLightBlue {
+  border-color: var(--border-soft) !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: var(--text-primary) !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: var(--text-secondary) !important;
+}
+
+html.dark .text-slate-400 {
+  color: var(--text-muted) !important;
+}
+
+html.dark .text-enadeDarkBlue {
+  color: #60a5fa !important;
+}
+
+html.dark .shadow-sm,
+html.dark .shadow,
+html.dark .shadow-lg {
+  --tw-shadow-color: rgba(2, 6, 23, 0.85) !important;
+}
+
+html.dark .focus\:ring-blue-100:focus,
+html.dark .focus\:ring-blue-200:focus {
+  --tw-ring-color: rgba(37, 99, 235, 0.35) !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: var(--text-primary);
+}
+
+html.dark option {
+  background-color: #08111f;
+  color: var(--text-primary);
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/70 {
+  background-color: rgba(37, 99, 235, 0.13) !important;
+}
+
+html.dark .border-blue-100 {
+  border-color: rgba(96, 165, 250, 0.26) !important;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.28) !important;
+}
+
+html.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.38) !important;
+}
+
+html.dark .text-amber-800 {
+  color: #fcd34d !important;
+}
+
+html.dark .bg-red-50 {
+  background-color: rgba(127, 29, 29, 0.28) !important;
+}
+
+html.dark .border-red-200 {
+  border-color: rgba(248, 113, 113, 0.38) !important;
+}
+
+html.dark .text-red-800 {
+  color: #fecaca !important;
+}
