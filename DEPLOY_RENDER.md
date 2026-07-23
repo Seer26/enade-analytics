@@ -24,8 +24,8 @@ O projeto consiste em duas partes independentes que devem ser hospedadas separad
    - **Repository**: `Seer26/enade-analytics`
    - **Branch**: `main`
    - **Root Directory**: `backend`
-   - **Runtime**: `Node`
-   - **Build Command**: `npm ci`
+   - **Runtime**: `Node` (versão Node.js `22.22.0` ou qualquer versão 22 compatível: `>=22.12.0 <23.0.0`)
+   - **Build Command**: `npm ci --build-from-source`
    - **Start Command**: `npm start`
    - **Instance Type**: `Free`
 4. Expanda **Advanced Settings**:
@@ -69,6 +69,25 @@ O repositório já inclui o arquivo `render.yaml` na raiz para criação automá
 
 ---
 
+## Solução de Problemas (Troubleshooting)
+
+### Erro de compatibilidade GLIBC (`version GLIBC_2.38 not found`) em `node_sqlite3.node`
+
+Esse erro ocorre quando o Render seleciona uma versão recente do Node.js (como Node 26) ou tenta utilizar binários pré-compilados incompatíveis do módulo `sqlite3`.
+
+Caso esse erro ocorra no log de build/deploy do backend:
+
+1. **Fixar versão do Node**: No painel do serviço Backend no Render, acesse **Environment Variables** e adicione:
+   - **Key**: `NODE_VERSION`
+   - **Value**: `22.22.0`
+2. **Forçar compilação a partir dos fontes**: Em **Settings** > **Build Command**, certifique-se de que o comando seja:
+   ```bash
+   npm ci --build-from-source
+   ```
+3. **Limpar o cache de build**: No canto superior direito da página do serviço no Render, clique em **Manual Deploy** e escolha **Clear build cache & deploy**.
+
+---
+
 ## Etapas de Validação Pós-Deploy
 
 Após concluir o deploy de ambos os serviços, execute os testes a seguir para garantir o perfeito funcionamento da aplicação:
@@ -87,3 +106,4 @@ Após concluir o deploy de ambos os serviços, execute os testes a seguir para g
 6. **Testar React Router**: Atualize (F5) uma página interna diretamente no navegador para garantir que o Rewrite `/* -> /index.html` evite erros 404.
 7. **Testar Exportação**: Teste a exportação de relatórios/gráficos da aplicação.
 8. **Modo Anônimo**: Abra a aplicação em uma janela anônima para confirmar que não há problemas de cache ou cookies.
+
