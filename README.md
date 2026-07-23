@@ -63,3 +63,8 @@ cd backend
 npm run audit:data
 npm audit
 ```
+
+## Publicação (Deploy)
+
+Para instruções detalhadas sobre a publicação do backend e frontend no Render, consulte o guia [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
+

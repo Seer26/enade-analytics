@@ -3,7 +3,7 @@ const cors = require("cors");
 const { all, get } = require("./db");
 
 const app = express();
-const PORT = 4000;
+const PORT = Number(process.env.PORT) || 4000;
 const DEBUG_ENADE = process.env.DEBUG_ENADE === "true";
 const TABLE_NAME = "enade_alunos";
 
@@ -399,6 +399,13 @@ app.get("/api/distribuicao-idade-faixa", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log("API ENADE Analytics (SQLite) rodando em http://localhost:" + PORT);
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "ENADE Analytics API",
+  });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`API ENADE Analytics (SQLite) rodando em http://0.0.0.0:${PORT}`);
 });
